@@ -7,7 +7,27 @@ const list = document.getElementById('task-list');
 
 function loadTasks() {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+
+    if (!raw) {
+        return [];
+    }
+
+    try {
+        const tasks = JSON.parse(raw);
+
+        if (!Array.isArray(tasks)) {
+            throw new Error('Некорректный формат данных');
+        }
+
+        return tasks;
+
+    } catch (error) {
+        alert('Ошибка загрузки задач. Данные были сброшены.');
+
+        localStorage.removeItem(STORAGE_KEY);
+
+        return [];
+    }
 }
 
 function saveTasks(tasks) {
@@ -76,12 +96,18 @@ list.appendChild(li);
 
 form.addEventListener('submit', (e) => {
     e.preventDefault();
+
     const text = input.value.trim();
-    if (text) {
-        addTask(text);
-        input.value = '';
-        render();
+
+    if (!text) {
+        alert('Ошибка: введите название задачи!');
+        input.focus();
+        return;
     }
+
+    addTask(text);
+    input.value = '';
+    render();
 });
 
 // Запускаем отрисовку при открытии страницы
