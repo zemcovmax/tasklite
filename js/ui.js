@@ -19,17 +19,19 @@ function loadTasks() {
             throw new Error('Некорректный формат данных');
         }
 
-        return tasks;
+        return tasks.filter(task =>
+            task &&
+            typeof task.id === 'string' &&
+            typeof task.text === 'string' &&
+            typeof task.done === 'boolean'
+        );
 
     } catch (error) {
         alert('Ошибка загрузки задач. Данные были сброшены.');
-
         localStorage.removeItem(STORAGE_KEY);
-
         return [];
     }
 }
-
 function saveTasks(tasks) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
