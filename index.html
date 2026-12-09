@@ -7,12 +7,22 @@
 </head>
 <body>
     <div class="container">
-        <h1>TaskLite App</h1>
+        <h1>Мой задачник</h1>
+
         <form id="task-form">
             <input type="text" id="task-input" placeholder="Введите новую задачу..." required>
             <button type="submit">Добавить</button>
         </form>
+
         <div class="filters">
             <button type="button" data-filter="all" class="filter-btn active">Все</button>
-            <button подвергаются ли файлы js/ui.js и index.html изменениям в ветке feature/second-feature? Если да, то при слиянии возникнет конфликт именно в них. Но для учебного конфликта нам достаточно изменить только index.html.
+            <button type="button" data-filter="active" class="filter-btn">Активные</button>
+            <button type="button" data-filter="done" class="filter-btn">Выполненные</button>
+        </div>
 
+        <ul id="task-list"></ul>
+    </div>
+
+    <script src="js/ui.js?v=1" defer></script>
+</body>
+</html>
