@@ -86,7 +86,7 @@ function render() {
     list.innerHTML = '';
     const tasks = loadTasks();
 const filteredTasks = TaskUtils.filterTasks(tasks, currentFilter);
-    
+
     filteredTasks.forEach(task => {
         const li = createTaskElement(task);
         list.appendChild(li);
