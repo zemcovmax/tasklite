@@ -30,3 +30,7 @@ test('unknown filter throws an error', () => {
         TypeError
     );
 });
+// Тест 4. Пустой список задач.
+test('filter active returns empty array when there are no tasks', () => {
+    assert.deepEqual(filterTasks([], 'active'), []);
+});
