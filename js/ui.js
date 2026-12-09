@@ -85,14 +85,8 @@ function createTaskElement(task) {
 function render() {
     list.innerHTML = '';
     const tasks = loadTasks();
-
-    const filteredTasks = tasks.filter(task => {
-        if (currentFilter === 'all') return true;
-        if (currentFilter === 'active') return !task.done;
-        if (currentFilter === 'done') return task.done;
-        return true;
-    });
-
+const filteredTasks = TaskUtils.filterTasks(tasks, currentFilter);
+    
     filteredTasks.forEach(task => {
         const li = createTaskElement(task);
         list.appendChild(li);
