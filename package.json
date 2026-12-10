@@ -1,0 +1,11 @@
+{
+  "name": "tasklite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Мини-задачник TaskLite",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check js/task-utils.js && node --check js/ui.js",
+    "ci": "npm run check && npm test"
+  }
+}
