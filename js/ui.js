@@ -1,3 +1,4 @@
+
 'use strict';
 
 const STORAGE_KEY = 'tasklite_tasks';
@@ -8,7 +9,7 @@ const filterButtons = document.querySelectorAll('.filter-btn');
 
 let currentFilter = 'all';
 
-// Вспомогательная функция создания кнопки удаления (для рефакторинга)
+// Создание кнопки удаления
 function createDeleteButton(taskId) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -18,13 +19,24 @@ function createDeleteButton(taskId) {
     return button;
 }
 
+// Загрузка задач из localStorage
 function loadTasks() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
+
     try {
         const tasks = JSON.parse(raw);
-        if (!Array.isArray(tasks)) throw new Error('Некорректный формат данных');
-        return tasks.filter(task => task && typeof task.id === 'string' && typeof task.text === 'string' && typeof task.done === 'boolean');
+
+        if (!Array.isArray(tasks)) {
+            throw new Error('Некорректный формат данных');
+        }
+
+        return tasks.filter(task =>
+            task &&
+            typeof task.id === 'string' &&
+            typeof task.text === 'string' &&
+            typeof task.done === 'boolean'
+        );
     } catch (error) {
         alert('Ошибка загрузки задач. Данные были сброшены.');
         localStorage.removeItem(STORAGE_KEY);
@@ -32,20 +44,30 @@ function loadTasks() {
     }
 }
 
+// Сохранение задач
 function saveTasks(tasks) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 
+// Добавление задачи
 function addTask(text) {
     const tasks = loadTasks();
-    tasks.push({ id: Date.now().toString(), text, done: false });
+
+    tasks.push({
+        id: Date.now().toString(),
+        text,
+        done: false
+    });
+
     saveTasks(tasks);
     render();
 }
 
+// Изменение статуса задачи
 function toggleTask(id) {
     const tasks = loadTasks();
     const task = tasks.find(t => t.id === id);
+
     if (task) {
         task.done = !task.done;
         saveTasks(tasks);
@@ -53,14 +75,16 @@ function toggleTask(id) {
     }
 }
 
+// Удаление задачи
 function deleteTask(id) {
     const tasks = loadTasks();
     const updatedTasks = tasks.filter(task => task.id !== id);
+
     saveTasks(updatedTasks);
     render();
 }
 
-// Функция создания одного элемента задачи
+// Создание элемента задачи
 function createTaskElement(task) {
     const li = document.createElement('li');
     li.className = task.done ? 'done' : '';
@@ -74,18 +98,32 @@ function createTaskElement(task) {
     const span = document.createElement('span');
     span.textContent = task.text;
 
-    // Используем вынесенную функцию для создания кнопки
     li.appendChild(checkbox);
     li.appendChild(span);
     li.appendChild(createDeleteButton(task.id));
+
     return li;
 }
 
-// Функция рендера с фильтрацией
+// Отображение задач с фильтрацией и пустым состоянием
 function render() {
     list.innerHTML = '';
+
     const tasks = loadTasks();
-const filteredTasks = TaskUtils.filterTasks(tasks, currentFilter);
+    const filteredTasks = TaskUtils.filterTasks(tasks, currentFilter);
+
+    if (filteredTasks.length === 0) {
+        const emptyItem = document.createElement('li');
+
+        emptyItem.className = 'empty-state';
+
+        emptyItem.textContent = tasks.length === 0
+            ? 'Пока задач нет. Добавьте первую задачу.'
+            : 'В этом фильтре пока нет задач.';
+
+        list.appendChild(emptyItem);
+        return;
+    }
 
     filteredTasks.forEach(task => {
         const li = createTaskElement(task);
@@ -93,26 +131,33 @@ const filteredTasks = TaskUtils.filterTasks(tasks, currentFilter);
     });
 }
 
-// Обработчик кликов по кнопкам фильтра
+// Обработка кнопок фильтра
 filterButtons.forEach(btn => {
     btn.addEventListener('click', () => {
         filterButtons.forEach(b => b.classList.remove('active'));
+
         btn.classList.add('active');
         currentFilter = btn.dataset.filter;
+
         render();
     });
 });
 
+// Обработка добавления задачи
 form.addEventListener('submit', (e) => {
     e.preventDefault();
+
     const text = input.value.trim();
+
     if (!text) {
         alert('Ошибка: введите название задачи!');
         input.focus();
         return;
     }
+
     addTask(text);
     input.value = '';
 });
 
+// Первый запуск приложения
 render();
